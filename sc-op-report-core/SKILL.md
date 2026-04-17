@@ -15,6 +15,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 
 ## 先做哪一步
 
+0. 如果任务就在当前 `SC办公室-2026` 工作区内执行，先看 [references/current-workspace-background.md](references/current-workspace-background.md)，确认资料分层和高频源文件。
 1. 先看 [references/report-type-selection.md](references/report-type-selection.md)，判断当前任务属于哪一类报告。
 2. 再看 [references/common-style.md](references/common-style.md)，统一写法和回写边界。
 3. 涉及城区汇总时，读取 [references/area-mapping.md](references/area-mapping.md)。
@@ -48,6 +49,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 
 - 默认按 [references/area-mapping.md](references/area-mapping.md) 执行。
 - **上海睿家**、**上海睿商** 默认拆分。
+- 协同默认拆分为 **楼宇**、**中和**、**职能部门**、**其他协同**。
 - 只有用户明确要求“上海总口径”时，才允许合并。
 - 如果源表组织名称超出当前规则，先补映射，再出汇总。
 
@@ -57,6 +59,16 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 - 优先局部更新，不做整篇覆盖。
 - 回写后必须再次 `fetch` 检查标题层级、表格数量和正文强调格式。
 
+### 4A. 表格输出默认格式
+
+- 涉及飞书电子表格、本地 `xlsx` 和模板内表格时，首行整体居中。
+- 名称类、类别类字符单元格统一居中，例如城区名、组织名、分类名。
+- 数字单元格统一居中。
+- 说明、备注、判断、结论、行动类文本单元格统一靠左。
+- 数字单元格统一使用千分位整数格式。
+- 百分比单元格统一保留两位小数。
+- 用户明确指定其他格式时，再按用户要求覆盖。
+
 ### 5. 双亏组织盘点与止损汇报
 
 - 如果任务是“盘点双亏组织”“制定双亏组织止损方案”“按城区汇总双亏项目”，先跑双亏识别脚本，再做写稿。
@@ -64,6 +76,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
   - 双亏组织明细
   - 城区汇总
   - 汇总 JSON
+  - 未匹配现金流项目清单
 - 如果还要把管报细分科目补进汇报，再跑 `scripts/compare_mgmt_subjects.py`，输入：
   - 双亏明细 csv
   - 当前期管报
@@ -73,6 +86,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
   - 项目层面的 top adverse 科目
   - 当前仍双亏但同比改善的项目
 - 双亏止损类写稿时，优先回读 `sc-op-analysis-report` 的双亏止损写法，不要临时发明结构。
+- 如果双亏识别的 `match_rate` 明显偏低，先核对源文件类型、sheet 选择和组织名称口径，再继续写稿。
 
 ## 配套参考文件
 
@@ -83,6 +97,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 - [references/area-mapping.md](references/area-mapping.md)
 - [references/report-type-selection.md](references/report-type-selection.md)
 - [references/monthly-template-fill-rules.md](references/monthly-template-fill-rules.md)
+- [references/current-workspace-background.md](references/current-workspace-background.md)
 
 ## 配套脚本
 

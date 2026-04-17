@@ -24,6 +24,7 @@ description: 基于用户给出的月度经营分析会模板链接编制飞书�
 2. [../sc-op-report-core/references/monthly-template-fill-rules.md](../sc-op-report-core/references/monthly-template-fill-rules.md)
 3. [../sc-op-report-core/references/monthly-review-style.md](../sc-op-report-core/references/monthly-review-style.md)
 4. [../sc-op-report-core/references/area-mapping.md](../sc-op-report-core/references/area-mapping.md)
+5. 如果任务就在当前 `SC办公室-2026` 工作区内执行，再看 [../sc-op-report-core/references/current-workspace-background.md](../sc-op-report-core/references/current-workspace-background.md)
 
 ## 工作流
 
@@ -38,6 +39,11 @@ description: 基于用户给出的月度经营分析会模板链接编制飞书�
 - 经营概览类数据先用 [../sc-op-report-core/scripts/build_metric_overview.py](../sc-op-report-core/scripts/build_metric_overview.py) 生成摘要。
 - 模板局部填充和结构校验用 [scripts/fill_monthly_template.py](scripts/fill_monthly_template.py)。
 - 表格只填数，不改表头和顺序。
+- 首行整体居中。
+- 名称类、类别类字符单元格统一居中，例如城区名、组织名、分类名。
+- 数字单元格统一居中，并使用千分位整数格式。
+- 百分比单元格统一居中，并保留两位小数。
+- 差距分析、滚动预测、备注说明等文本单元格统一靠左。
 - 文字只补：
   - `差距分析及行动计划`
   - `滚动预测`
