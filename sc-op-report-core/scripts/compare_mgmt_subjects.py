@@ -73,26 +73,70 @@ def to_wan(value) -> float:
     return round(float(value) / 10000.0, 2)
 
 
+def normalize_text(value: object) -> str:
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
 def load_detail_rows(path: Path) -> list[dict[str, str]]:
     with path.open("r", encoding="utf-8-sig", newline="") as fp:
         return list(csv.DictReader(fp))
 
 
-def load_sheet_rows(path: Path, sheet_index: int) -> tuple[dict[str, list[object]], dict[str, str]]:
-    wb = load_workbook(path, data_only=True)
-    ws = wb.worksheets[sheet_index]
+def score_project_sheet(sheet) -> int:
+    score = 0
+    title = normalize_text(sheet.title)
+    if any(keyword in title for keyword in ("项目报表", "项目", "社商拆分")):
+        score += 8
+    for row in range(4, min(sheet.max_row, 24) + 1):
+        code = normalize_text(sheet.cell(row, 1).value)
+        company = normalize_text(sheet.cell(row, 2).value)
+        if not code or not company:
+            continue
+        score += 1
+        if any(sheet.cell(row, col).value not in (None, "") for col in (9, 10, 1080)):
+            score += 2
+    return score
+
+
+def resolve_sheet(path: Path, sheet_index: int | None, sheet_name: str | None, role: str):
+    sheets = load_workbook(path, data_only=True).worksheets
+    if sheet_name:
+        for sheet in sheets:
+            if sheet.title == sheet_name:
+                return sheet
+        raise SystemExit(f"{role} workbook 中不存在工作表：{sheet_name}")
+
+    if sheet_index is not None:
+        if sheet_index < 0 or sheet_index >= len(sheets):
+            raise SystemExit(f"{role} workbook 的 sheet 下标越界：{sheet_index}，当前共有 {len(sheets)} 个工作表。")
+        return sheets[sheet_index]
+
+    ranked = sorted(((score_project_sheet(sheet), sheet) for sheet in sheets), key=lambda item: item[0], reverse=True)
+    if not ranked or ranked[0][0] <= 0:
+        candidates = ", ".join(sheet.title for sheet in sheets)
+        raise SystemExit(f"无法自动识别 {role} workbook 的项目报表工作表，可选工作表：{candidates}")
+    return ranked[0][1]
+
+
+def load_sheet_rows(
+    path: Path,
+    sheet_index: int | None,
+    sheet_name: str | None,
+    role: str,
+) -> tuple[dict[str, list[object]], dict[str, str], str]:
+    ws = resolve_sheet(path, sheet_index, sheet_name, role)
     rows: dict[str, list[object]] = {}
     company_to_code: dict[str, str] = {}
     for row in range(4, ws.max_row + 1):
-        code = ws.cell(row, 1).value
-        company = ws.cell(row, 2).value
-        if not code or not company:
+        code_text = normalize_text(ws.cell(row, 1).value)
+        company_text = normalize_text(ws.cell(row, 2).value)
+        if not code_text or not company_text:
             continue
-        code_text = str(code).strip()
-        company_text = str(company).strip()
         rows[code_text] = [ws.cell(row, col).value for col in range(1, ws.max_column + 1)]
         company_to_code[company_text] = code_text
-    return rows, company_to_code
+    return rows, company_to_code, ws.title
 
 
 def build_project_analysis(
@@ -101,13 +145,41 @@ def build_project_analysis(
     current_rows: dict[str, list[object]],
     company_to_code: dict[str, str],
     max_subjects: int,
-) -> list[dict[str, object]]:
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     projects: list[dict[str, object]] = []
+    skipped: list[dict[str, object]] = []
     for detail in detail_rows:
-        code = (detail.get("code") or "").strip()
+        detail_code = normalize_text(detail.get("code"))
+        code = detail_code or company_to_code.get(normalize_text(detail.get("org")), "")
         if not code:
-            code = company_to_code.get((detail.get("org") or "").strip(), "")
-        if not code or code not in prior_rows or code not in current_rows:
+            skipped.append(
+                {
+                    "area": normalize_text(detail.get("area")),
+                    "org": normalize_text(detail.get("org")),
+                    "code": detail_code,
+                    "reason": "missing_code",
+                }
+            )
+            continue
+        if code not in prior_rows:
+            skipped.append(
+                {
+                    "area": normalize_text(detail.get("area")),
+                    "org": normalize_text(detail.get("org")),
+                    "code": code,
+                    "reason": "missing_in_prior_workbook",
+                }
+            )
+            continue
+        if code not in current_rows:
+            skipped.append(
+                {
+                    "area": normalize_text(detail.get("area")),
+                    "org": normalize_text(detail.get("org")),
+                    "code": code,
+                    "reason": "missing_in_current_workbook",
+                }
+            )
             continue
 
         row_prior = prior_rows[code]
@@ -157,7 +229,7 @@ def build_project_analysis(
                 "top_favorable": favorable_items[:max_subjects],
             }
         )
-    return projects
+    return projects, skipped
 
 
 def build_area_summary(projects: list[dict[str, object]], max_subjects: int) -> list[dict[str, object]]:
@@ -262,12 +334,35 @@ def flatten_area_impacts(areas: list[dict[str, object]]) -> list[dict[str, objec
     return rows
 
 
+def build_summary(
+    projects: list[dict[str, object]],
+    skipped: list[dict[str, object]],
+    current_sheet: str,
+    prior_sheet: str,
+) -> dict[str, object]:
+    return {
+        "current_sheet": current_sheet,
+        "prior_sheet": prior_sheet,
+        "project_count": len(projects),
+        "area_count": len({str(project["area"]) for project in projects}),
+        "skipped_project_count": len(skipped),
+        "skipped_reason_counts": {
+            reason: sum(1 for item in skipped if item["reason"] == reason)
+            for reason in sorted({str(item["reason"]) for item in skipped})
+        },
+        "skipped_project_preview": skipped[:20],
+    }
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="对双亏项目做两期管报细分科目对比。")
     parser.add_argument("--detail-csv", required=True, help="双亏识别脚本输出的 detail.csv。")
     parser.add_argument("--current-workbook", required=True, help="当前期管报 xlsx 路径。")
     parser.add_argument("--prior-workbook", required=True, help="上年同期或对比期管报 xlsx 路径。")
-    parser.add_argument("--sheet-index", type=int, default=4, help="项目报表 sheet 下标，默认 4（社商拆分至项目报表）。")
+    parser.add_argument("--sheet-index", type=int, help="项目报表 sheet 下标。")
+    parser.add_argument("--sheet-name", help="当前期和对比期共用的项目报表 sheet 名称。")
+    parser.add_argument("--current-sheet-name", help="当前期项目报表 sheet 名称。")
+    parser.add_argument("--prior-sheet-name", help="对比期项目报表 sheet 名称。")
     parser.add_argument("--output-prefix", required=True, help="输出前缀，如 tmp/double_loss。")
     parser.add_argument("--max-subjects", type=int, default=6, help="每个项目和城区保留的主要科目数量。")
     return parser.parse_args()
@@ -279,12 +374,23 @@ def main() -> None:
     output_prefix.parent.mkdir(parents=True, exist_ok=True)
 
     detail_rows = load_detail_rows(Path(args.detail_csv))
-    prior_rows, _ = load_sheet_rows(Path(args.prior_workbook), args.sheet_index)
-    current_rows, company_to_code = load_sheet_rows(Path(args.current_workbook), args.sheet_index)
+    prior_rows, _, prior_sheet = load_sheet_rows(
+        Path(args.prior_workbook),
+        sheet_index=args.sheet_index,
+        sheet_name=args.prior_sheet_name or args.sheet_name,
+        role="prior",
+    )
+    current_rows, company_to_code, current_sheet = load_sheet_rows(
+        Path(args.current_workbook),
+        sheet_index=args.sheet_index,
+        sheet_name=args.current_sheet_name or args.sheet_name,
+        role="current",
+    )
 
-    projects = build_project_analysis(detail_rows, prior_rows, current_rows, company_to_code, args.max_subjects)
+    projects, skipped = build_project_analysis(detail_rows, prior_rows, current_rows, company_to_code, args.max_subjects)
     areas = build_area_summary(projects, args.max_subjects)
-    analysis = {"projects": projects, "areas": areas}
+    summary = build_summary(projects, skipped, current_sheet, prior_sheet)
+    analysis = {"summary": summary, "projects": projects, "areas": areas, "skipped": skipped}
 
     output_prefix.with_name(output_prefix.name + "_mgmt_analysis.json").write_text(
         json.dumps(analysis, ensure_ascii=False, indent=2),
@@ -292,7 +398,8 @@ def main() -> None:
     )
     write_csv(output_prefix.with_name(output_prefix.name + "_project_subject_impacts.csv"), flatten_project_impacts(projects))
     write_csv(output_prefix.with_name(output_prefix.name + "_area_subject_summary.csv"), flatten_area_impacts(areas))
-    print(json.dumps({"project_count": len(projects), "area_count": len(areas)}, ensure_ascii=False))
+    write_csv(output_prefix.with_name(output_prefix.name + "_skipped_projects.csv"), skipped)
+    print(json.dumps(summary, ensure_ascii=False))
 
 
 if __name__ == "__main__":

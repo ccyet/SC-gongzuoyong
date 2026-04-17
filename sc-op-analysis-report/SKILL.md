@@ -21,6 +21,8 @@ description: 专题归因稿技能。适用于导出飞书表、分析收入下�
 
 如果用户提到“双亏组织”“止损方案”“双亏盘点”“按城区汇总双亏项目”，优先按后两类模式处理。
 
+如果任务就在当前 `SC办公室-2026` 工作区内执行，先回看 [../sc-op-report-core/references/current-workspace-background.md](../sc-op-report-core/references/current-workspace-background.md)，确认月份对应的管理报表和现金流底稿。
+
 ## 工作流
 
 ### 1. 先把源文件拉到本地
@@ -46,6 +48,15 @@ lark-cli sheets +export --url "<sheet-url>" --file-extension xlsx --output-path 
 - 本地公式型台账优先看缓存值，不要把公式文本当结果。
 - 在当前 Windows 环境下，路径含中文时，优先进入目标目录后用相对路径跑 Python。
 
+### 2A. 表格输出格式
+
+- 导出飞书表、本地分析表和模板内表格时，首行整体居中。
+- 名称类、类别类字符单元格统一居中，例如城区名、组织名、分类名。
+- 数字单元格统一居中。
+- 解释、备注、结论、行动类文本单元格统一靠左。
+- 数字单元格统一使用千分位整数格式。
+- 百分比单元格统一保留两位小数。
+
 ### 3. 按这个顺序组织分析
 
 1. 先确认核心数字：
@@ -60,10 +71,12 @@ lark-cli sheets +export --url "<sheet-url>" --file-extension xlsx --output-path 
 - 用 [scripts/extract_reason_tables.py](scripts/extract_reason_tables.py) 从飞书导出的工作簿里自动生成原因分类表和案例草稿。
 - 如果任务是 `double_loss_inventory`，先用 [../sc-op-report-core/scripts/identify_double_loss_projects.py](../sc-op-report-core/scripts/identify_double_loss_projects.py) 识别双亏项目，再做城区汇总和明细表。
 - 如果任务是 `double_loss_stoploss_report`，在双亏识别后继续跑 [../sc-op-report-core/scripts/compare_mgmt_subjects.py](../sc-op-report-core/scripts/compare_mgmt_subjects.py)，把两期管报的细分科目变化补进城区判断和项目明细。
+- 双亏识别完成后，先检查 summary 里的 `match_rate`、`match_warning` 和未匹配项目清单；匹配率偏低时先纠正源文件，不直接写稿。
 - 利润原因分类按“覆盖口径”理解，不是互斥分类；同一项目可能同时命中多个类别。
 - 默认参数视为：
   - `separate_sh_rj_rs=true`
   - `area_mapping_mode=default`
+  - `coordination_split=true`
 - 如果用户明确给了额外映射文件，可加：
   - `area_mapping_override=<mapping-file>`
 
