@@ -1,0 +1,57 @@
+---
+name: sc-op-monthly-review-report
+description: 基于用户给出的月度经营分析会模板链接编制飞书文档，只填数据表格和对应说明段，不改模板标题、小标题、表格、顺序和版式。适用于每月按固定模板填报收入、净利润、净现金流等经营分析会稿的场景。
+---
+
+# 月度经营分析会稿
+
+这个技能只用于“按月度模板填报”的经营分析会稿，不用于自由生成专题分析长文。
+
+## 必要输入
+
+- `template_url`
+- `report_period`
+- `source_files`
+- `area_mapping_mode`
+
+默认执行约束：
+
+- `preserve_template_structure=true`
+
+## 先看哪些文件
+
+1. [../sc-op-report-core/references/report-type-selection.md](../sc-op-report-core/references/report-type-selection.md)
+2. [../sc-op-report-core/references/monthly-template-fill-rules.md](../sc-op-report-core/references/monthly-template-fill-rules.md)
+3. [../sc-op-report-core/references/monthly-review-style.md](../sc-op-report-core/references/monthly-review-style.md)
+4. [../sc-op-report-core/references/area-mapping.md](../sc-op-report-core/references/area-mapping.md)
+
+## 工作流
+
+### 1. 先读模板，不先写稿
+
+- 先 `fetch` 模板，确认标题顺序和表格数量。
+- 识别哪些内容是表格槽位，哪些内容是说明段。
+- 没有模板链接时，不用这个技能。
+
+### 2. 表格先填数据，再补文字
+
+- 经营概览类数据先用 [../sc-op-report-core/scripts/build_metric_overview.py](../sc-op-report-core/scripts/build_metric_overview.py) 生成摘要。
+- 模板局部填充和结构校验用 [scripts/fill_monthly_template.py](scripts/fill_monthly_template.py)。
+- 表格只填数，不改表头和顺序。
+- 文字只补：
+  - `差距分析及行动计划`
+  - `滚动预测`
+  - 模板明确预留的少量说明段
+
+### 3. 回写时保护模板
+
+- 默认只做局部更新，不做整篇覆盖。
+- 标题、小标题、表格、顺序、版式都视为受保护对象。
+- 模板缺少数据位时，默认报缺口并停下，不擅自新增结构。
+
+## 不要这样做
+
+- 不要把模板改写成普通 Markdown 长文。
+- 不要新增自定义一级标题。
+- 不要删除模板已有表格。
+- 不要默认把 **上海睿家** 和 **上海睿商** 合并。

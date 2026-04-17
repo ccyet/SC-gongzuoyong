@@ -1,0 +1,4 @@
+interface:
+  display_name: "战略研讨稿"
+  short_description: "按战略研讨模板填报关键目标对比、差距举措和工作计划"
+  default_prompt: "使用 $sc-op-strategy-workshop-report 基于战略研讨模板填报关键目标，不改模板结构。"

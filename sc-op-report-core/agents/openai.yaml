@@ -1,0 +1,4 @@
+interface:
+  display_name: "经营分析通用基座"
+  short_description: "经营分析类报告的共用取数、城区、双亏盘点、模板保护和回写规则"
+  default_prompt: "使用 $sc-op-report-core 先判断报告类型、校验城区口径和核心数字；如任务涉及双亏组织盘点或止损汇报，先运行双亏识别和管报细分对比脚本，再按模板或专题规则编制报告。"

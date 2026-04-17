@@ -1,0 +1,4 @@
+interface:
+  display_name: "专题归因稿"
+  short_description: "收入、利润、C/D 现金流和双亏止损专题的总分式内部汇报稿"
+  default_prompt: "使用 $sc-op-analysis-report 生成收入下降、利润下降、C/D 现金流专项或双亏组织止损汇报，并保持上海睿家与上海睿商默认拆分。"

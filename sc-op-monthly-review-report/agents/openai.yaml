@@ -1,0 +1,4 @@
+interface:
+  display_name: "月度经营分析会稿"
+  short_description: "按飞书模板填报月度经营分析会稿，不破坏标题和表格结构"
+  default_prompt: "使用 $sc-op-monthly-review-report 基于当月模板链接填报经营分析会稿，只填表和补说明，不改模板结构。"

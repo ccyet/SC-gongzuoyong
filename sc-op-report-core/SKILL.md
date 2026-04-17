@@ -1,0 +1,91 @@
+---
+name: sc-op-report-core
+description: 经营分析类技能的通用基座。适用于飞书电子表格与本地经营台账取数、核心数字校验、城区映射校验、双亏组织识别、两期管报细分科目对比、报告类型识别、模板保护回写等场景，并为专题归因稿、月度经营分析会稿、战略研讨稿提供共用规则。
+---
+
+# 经营分析通用基座
+
+当任务涉及经营分析类文稿，但用户关注的不是单一专题归因，而是共用的取数、口径、模板保护、飞书回写规则时，先用这个技能。
+
+如果用户明确说的是以下三类稿件，优先触发对应模板技能，再按需回读本技能的参考文件：
+
+- 专题归因稿：`sc-op-analysis-report`
+- 月度经营分析会稿：`sc-op-monthly-review-report`
+- 战略研讨稿：`sc-op-strategy-workshop-report`
+
+## 先做哪一步
+
+1. 先看 [references/report-type-selection.md](references/report-type-selection.md)，判断当前任务属于哪一类报告。
+2. 再看 [references/common-style.md](references/common-style.md)，统一写法和回写边界。
+3. 涉及城区汇总时，读取 [references/area-mapping.md](references/area-mapping.md)。
+4. 涉及模板链接时，读取 [references/monthly-template-fill-rules.md](references/monthly-template-fill-rules.md)。
+
+## 通用工作流
+
+### 1. 先拿到源数据
+
+- 飞书电子表格优先导出为本地 `xlsx`。
+- 本地公式型台账优先读取缓存值，不把公式文本当结果。
+- 用 `openpyxl.load_workbook(..., data_only=True, read_only=False)` 读取复杂 workbook。
+
+### 2. 先核关键数字，再写稿
+
+至少先确认以下数字和口径：
+
+- 收入
+- 净利润
+- 经营性净现金流或净现金流
+- 目标差额
+- 同比差额
+
+如果任务是归因稿，还要确认：
+
+- 城区汇总
+- Top 拖累项目
+- 共性原因与大额案例
+
+### 3. 城区口径先锁死再输出
+
+- 默认按 [references/area-mapping.md](references/area-mapping.md) 执行。
+- **上海睿家**、**上海睿商** 默认拆分。
+- 只有用户明确要求“上海总口径”时，才允许合并。
+- 如果源表组织名称超出当前规则，先补映射，再出汇总。
+
+### 4. 飞书回写遵守模板保护
+
+- 有模板链接时，默认在模板内填充，不改结构。
+- 优先局部更新，不做整篇覆盖。
+- 回写后必须再次 `fetch` 检查标题层级、表格数量和正文强调格式。
+
+### 5. 双亏组织盘点与止损汇报
+
+- 如果任务是“盘点双亏组织”“制定双亏组织止损方案”“按城区汇总双亏项目”，先跑双亏识别脚本，再做写稿。
+- 双亏识别优先用 `scripts/identify_double_loss_projects.py`，输入利润源表和现金流底稿，输出：
+  - 双亏组织明细
+  - 城区汇总
+  - 汇总 JSON
+- 如果还要把管报细分科目补进汇报，再跑 `scripts/compare_mgmt_subjects.py`，输入：
+  - 双亏明细 csv
+  - 当前期管报
+  - 对比期管报
+- 管报对比的输出重点看三层：
+  - 城区层面的主拖累科目
+  - 项目层面的 top adverse 科目
+  - 当前仍双亏但同比改善的项目
+- 双亏止损类写稿时，优先回读 `sc-op-analysis-report` 的双亏止损写法，不要临时发明结构。
+
+## 配套参考文件
+
+- [references/common-style.md](references/common-style.md)
+- [references/issue-brief-style.md](references/issue-brief-style.md)
+- [references/monthly-review-style.md](references/monthly-review-style.md)
+- [references/strategy-workshop-style.md](references/strategy-workshop-style.md)
+- [references/area-mapping.md](references/area-mapping.md)
+- [references/report-type-selection.md](references/report-type-selection.md)
+- [references/monthly-template-fill-rules.md](references/monthly-template-fill-rules.md)
+
+## 配套脚本
+
+- [scripts/build_metric_overview.py](scripts/build_metric_overview.py)：从本地指标表生成收入、净利润、净现金流概括段和摘要表。
+- [scripts/identify_double_loss_projects.py](scripts/identify_double_loss_projects.py)：从利润源表和 C/D 现金流底稿识别双亏组织，并输出城区汇总与明细。
+- [scripts/compare_mgmt_subjects.py](scripts/compare_mgmt_subjects.py)：对双亏项目做两期管报细分科目对比，输出城区和项目级拖累项。
