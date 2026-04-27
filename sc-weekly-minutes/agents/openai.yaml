@@ -1,0 +1,4 @@
+interface:
+  display_name: "SC周会纪要"
+  short_description: "汇总本周SC议题与妙记，生成带页眉页脚和签字区的正式会议纪要"
+  default_prompt: "使用 $sc-weekly-minutes 根据本周飞书妙记、附件和议题汇总表编制华东SC会议纪要，并按固定页眉页脚格式输出DOCX。"

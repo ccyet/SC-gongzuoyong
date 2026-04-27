@@ -1,6 +1,6 @@
 # SC 工作用
 
-面向 SC 工作场景整理的一组 Codex skills，当前仓库包含 4 个可复用技能、配套脚本、参考规则，以及针对当前 `SC办公室-2026` 工作区建立的背景知识和开发计划。
+面向 SC 工作场景整理的一组 Codex skills，当前仓库包含 5 个可复用技能、配套脚本、参考规则，以及针对当前 `SC办公室-2026` 工作区建立的背景知识和开发计划。
 
 ## 包含内容
 
@@ -12,6 +12,8 @@
   - 月度经营分析会稿技能，按既有模板填报数据和说明内容。
 - `sc-op-strategy-workshop-report`
   - 战略研讨稿技能，按既有模板填报关键目标、差距举措和工作计划。
+- `sc-weekly-minutes`
+  - 周度 SC 会议纪要技能，汇总飞书妙记、议题附件和汇总表，生成带页眉日期、页脚分割线和签字区的正式 DOCX。
 
 ## 目录结构
 
@@ -21,7 +23,8 @@ SC工作用/
 ├── sc-op-analysis-report/
 ├── sc-op-monthly-review-report/
 ├── sc-op-report-core/
-└── sc-op-strategy-workshop-report/
+├── sc-op-strategy-workshop-report/
+└── sc-weekly-minutes/
 ```
 
 各 skill 目录内保留：
