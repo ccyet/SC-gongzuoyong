@@ -5,6 +5,10 @@ description: 专题归因稿技能。适用于导出飞书表、分析收入下�
 
 # 专题归因稿
 
+## 前置防错规则
+
+涉及 shell/CLI、飞书文档、飞书表格、邮件草稿、Markdown/XML 或大段内容写入时，先读取并遵循 [shell-doc-cli-hygiene](../shell-doc-cli-hygiene/SKILL.md)。本技能中的导出、回写、格式化、分表和文档生成步骤均受该规则约束。
+
 这个技能只处理 **专题归因稿**，不处理月度经营分析会模板，也不处理战略研讨模板。
 
 如果用户给的是“当月模板链接”，改用 `sc-op-monthly-review-report`；如果给的是“关键目标1/2/3...”模板，改用 `sc-op-strategy-workshop-report`。
