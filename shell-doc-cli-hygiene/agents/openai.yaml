@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shell & 文档 CLI 防错"
+  short_description: "避免 shell 调用、飞书 CLI 和文档 Markdown/XML 编码踩坑。"
+  default_prompt: "使用 shell-doc-cli-hygiene 检查并执行涉及 shell/CLI、飞书文档/表格、Markdown/XML 或大文本传参的任务。"
