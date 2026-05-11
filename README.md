@@ -2,7 +2,7 @@
 
 这个仓库用于沉淀 SC 工作场景下的 Codex skills，重点服务经营分析报告、飞书表格处理、飞书文档回写、邮件草稿和相关自动化脚本。
 
-当前仓库包含 5 个技能：
+当前仓库包含 6 个技能：
 
 | 技能目录 | 用途 |
 | --- | --- |
@@ -10,6 +10,7 @@
 | `sc-op-analysis-report` | 专题归因稿，包括收入下降、利润下降、C/D 现金流专项、双亏组织盘点与止损汇报。 |
 | `sc-op-monthly-review-report` | 月度经营分析会稿，按既有模板填报数据表格和说明段。 |
 | `sc-op-strategy-workshop-report` | 战略研讨稿，按模板填报关键目标、差距举措和工作计划。 |
+| `sc-weekly-minutes` | 华东 SC 周会纪要，汇总本周会议记录、妙记和议题资料，输出带页眉页脚和签字区的正式 DOCX。 |
 | `shell-doc-cli-hygiene` | Shell、飞书 CLI、Markdown/XML、表格格式和邮件草稿的防错规则。 |
 
 ## 生效关系
@@ -40,6 +41,7 @@ SC-gongzuoyong/
 ├── sc-op-monthly-review-report/
 ├── sc-op-report-core/
 ├── sc-op-strategy-workshop-report/
+├── sc-weekly-minutes/
 └── shell-doc-cli-hygiene/
 ```
 
@@ -59,6 +61,7 @@ SC-gongzuoyong/
    - 专题归因或双亏汇报：`sc-op-analysis-report`
    - 月度经营分析会模板：`sc-op-monthly-review-report`
    - 战略研讨模板：`sc-op-strategy-workshop-report`
+   - 华东 SC 周会纪要：`sc-weekly-minutes`
 2. 如果任务涉及飞书 CLI、文档、表格、邮件草稿或复杂 shell 调用，先执行 `shell-doc-cli-hygiene` 中的检查规则。
 3. 如果任务发生在当前 `SC办公室-2026` 工作区，先看 `sc-op-report-core/references/current-workspace-background.md`。
 4. 涉及城区汇总时，按 `sc-op-report-core/references/area-mapping.md` 锁定口径。
