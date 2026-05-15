@@ -38,6 +38,7 @@ FOCUS_AREAS = [
     "安徽",
     "楼宇",
     "中和",
+    "IFM",
     "职能部门",
     "其他协同",
 ]
@@ -415,8 +416,9 @@ def add_focus_sheet(workbook: Workbook, rows: list[dict[str, object]]) -> None:
     notes_row = 4 + len(output_rows) + 2
     sheet.merge_cells(start_row=notes_row, start_column=1, end_row=notes_row, end_column=len(headers))
     note = (
-        "口径提示：南京仅保留南京朗城，南京城区归入苏州；协同拆分为楼宇、中和、职能部门、其他协同。"
-        "若办公折摊及分摊成本出现负值，建议拆出内部结算和冲销项后再看真实经营变化。"
+        "提示：南京城区、苏州胜城、苏州长旅漕并入苏州；南京朗城作为独立合资公司列示；"
+        "协同拆分为楼宇、中和、IFM、职能部门、其他协同。"
+        "若办公折摊及分摊成本出现负值，先拆出内部结算和冲销项后再看经营变化。"
     )
     set_cell_style(sheet.cell(row=notes_row, column=1, value=note), fill=CAUTION_FILL, align="left")
     sheet.freeze_panes = "A4"
@@ -443,7 +445,7 @@ def top_cost_drivers(row: dict[str, object]) -> list[str]:
 
 
 def focus_type(area: str, profit_diff: float) -> str:
-    if area in {"楼宇", "中和", "职能部门", "其他协同"}:
+    if area in {"楼宇", "中和", "IFM", "职能部门", "其他协同"}:
         return "协同拆分"
     if profit_diff >= 0:
         return "改善样本"
@@ -475,8 +477,10 @@ def focus_conclusion(area: str, row: dict[str, object]) -> str:
         return f"收入同比{revenue_diff:.2f}，成本同比{cost_diff:.2f}，减值同比{impairment_diff:.2f}，需拆分中和长城本部和业务组看利润变化{profit_diff:.2f}。"
     if area == "职能部门":
         return f"收入同比{revenue_diff:.2f}，成本同比{cost_diff:.2f}，减值同比{impairment_diff:.2f}，重点看本部和分公司费用归集对利润{profit_diff:.2f}的影响。"
+    if area == "IFM":
+        return f"收入同比{revenue_diff:.2f}，成本同比{cost_diff:.2f}，减值同比{impairment_diff:.2f}，拆分金融、科技、医疗主体看利润变化{profit_diff:.2f}。"
     if area == "其他协同":
-        return f"收入同比{revenue_diff:.2f}，成本同比{cost_diff:.2f}，减值同比{impairment_diff:.2f}，需拆分科技、金融、医疗、上海浦原等主体看利润变化{profit_diff:.2f}。"
+        return f"收入同比{revenue_diff:.2f}，成本同比{cost_diff:.2f}，减值同比{impairment_diff:.2f}，拆分一格智慧、金地长城、兴化长城等主体看利润变化{profit_diff:.2f}。"
     return f"收入同比{revenue_diff:.2f}，成本同比{cost_diff:.2f}，减值同比{impairment_diff:.2f}，利润同比{profit_diff:.2f}。"
 
 
@@ -490,7 +494,8 @@ def focus_action(area: str) -> str:
         "楼宇": "拆分运维、工程、内部抵消和一应楼宇数据拆分，复核真实经营利润。",
         "中和": "分开看中和长城本部、项目群和业务组，识别利润改善或承压的具体项目。",
         "职能部门": "复核区域本部、分公司和管理平台的费用归集及分摊口径。",
-        "其他协同": "继续拆分科技、金融、医疗、上海浦原、一格智慧等主体，识别高波动组织。",
+        "IFM": "拆分金融、科技、医疗主体，识别高波动组织。",
+        "其他协同": "拆分一格智慧、金地长城、兴化长城等主体，识别高波动组织。",
     }
     return action_map.get(area, "")
 
