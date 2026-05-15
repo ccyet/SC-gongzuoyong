@@ -11,6 +11,7 @@ from openpyxl import load_workbook
 
 CITY_EXCLUDE_KEYWORDS = ("IFM", "中和", "职能", "其他协同", "金融", "科技", "医疗", "浦原")
 SUMMARY_CITY_VALUES = {"#N/A", "", "总计", None}
+NO_BUILDING_PROJECT_LIST_METRICS = {"revenue_yoy", "profit_yoy"}
 
 
 @dataclass
@@ -319,6 +320,10 @@ def top_negative(items: list[Any], attr: str, top: int) -> list[Any]:
     return sorted([item for item in items if getattr(item, attr) < 0], key=lambda item: getattr(item, attr))[:top]
 
 
+def exclude_building_projects(projects: list[ProjectMetric]) -> list[ProjectMetric]:
+    return [item for item in projects if item.city != "楼宇"]
+
+
 def projects_for_city(projects: list[ProjectMetric], city: str, attr: str, top: int) -> list[ProjectMetric]:
     return top_negative([item for item in projects if item.city == city], attr, top)
 
@@ -333,11 +338,13 @@ def metric_payload(cities: list[CityMetric], projects: list[ProjectMetric], metr
     else:
         city_attr, project_attr, reason_attr = "profit_yoy_gap", "profit_yoy_gap", "profit_yoy_reason"
 
-    selected_cities = top_negative(cities, city_attr, top)
+    metric_cities = [item for item in cities if not (metric in NO_BUILDING_PROJECT_LIST_METRICS and item.city == "楼宇")]
+    metric_projects = exclude_building_projects(projects) if metric in NO_BUILDING_PROJECT_LIST_METRICS else projects
+    selected_cities = top_negative(metric_cities, city_attr, top)
     payload = []
     for city in selected_cities:
         selected_projects = []
-        for project in projects_for_city(projects, city.city, project_attr, top):
+        for project in projects_for_city(metric_projects, city.city, project_attr, top):
             reason = getattr(project, reason_attr) or project.loss_reason
             selected_projects.append(
                 {
@@ -359,9 +366,10 @@ def build_pack(path: Path, top: int) -> dict[str, Any]:
     cities = read_city_metrics(wb)
     projects = read_project_sheet(wb, "存量项目（分子公司剔除运营分摊）分析") + read_project_sheet(wb, "撤场项目分析")
     cash = read_cash_metrics(wb)
-    loss_projects = sorted([item for item in projects if item.profit_actual < 0], key=lambda item: item.profit_actual)[:10]
-    profit_decline = top_negative(projects, "profit_yoy_gap", 10)
-    cash_top = top_negative(cash, "yoy_gap", 10)
+    non_building_projects = exclude_building_projects(projects)
+    loss_projects = sorted([item for item in non_building_projects if item.profit_actual < 0], key=lambda item: item.profit_actual)[:10]
+    profit_decline = top_negative(non_building_projects, "profit_yoy_gap", 10)
+    cash_top = top_negative([item for item in cash if item.city != "楼宇"], "yoy_gap", 10)
     return {
         "source_file": str(path),
         "city_metrics": [asdict(item) for item in cities],
