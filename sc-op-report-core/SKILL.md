@@ -106,5 +106,6 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 ## 配套脚本
 
 - [scripts/build_metric_overview.py](scripts/build_metric_overview.py)：从本地指标表生成收入、净利润、净现金流概括段和摘要表。
+- [scripts/build_monthly_diagnosis_pack.py](scripts/build_monthly_diagnosis_pack.py)：从预实同比、管理报表和现金流底稿生成月度经营复盘增强模式的统一诊断底稿。
 - [scripts/identify_double_loss_projects.py](scripts/identify_double_loss_projects.py)：从利润源表和 C/D 现金流底稿识别双亏组织，并输出城区汇总与明细。
 - [scripts/compare_mgmt_subjects.py](scripts/compare_mgmt_subjects.py)：对双亏项目做两期管报细分科目对比，输出城区和项目级拖累项。

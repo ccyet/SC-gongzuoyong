@@ -13,7 +13,7 @@ AREA_MAPPING = {
     "上海睿商": "上海睿商",
     "上海": "上海",
     "南京城区": "苏州",
-    "南京朗城": "南京",
+    "南京朗城": "南京朗城",
     "安徽城区": "安徽",
     "安徽北区": "安徽",
     "安徽南区": "安徽",
@@ -27,6 +27,8 @@ AREA_MAPPING = {
     "楼宇无城区": "楼宇",
     "中和长城": "中和",
     "中和长城业务组": "中和",
+    "上海浦原": "中和",
+    "IFM事业部": "IFM",
     "华东大区职能部门": "职能部门",
     "华西大区职能部门": "职能部门",
 }
@@ -131,6 +133,10 @@ def normalize_text(value: object) -> str:
 
 def mapped_area(raw_area: str) -> str:
     clean = normalize_text(raw_area)
+    if any(keyword in clean for keyword in ("金融", "科技", "医疗")):
+        return "IFM"
+    if "浦原" in clean:
+        return "中和"
     return AREA_MAPPING.get(clean, "其他协同")
 
 

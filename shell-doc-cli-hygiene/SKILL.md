@@ -63,22 +63,29 @@ Common flag differences seen in practice:
 - Lark-flavored Markdown supports XML-like tags. Do not escape tags like `<callout>` or `<whiteboard>` when they are meant to become document blocks.
 - Use fenced code blocks for email bodies only when the user wants copyable raw text. Use normal Markdown sections when the content should be editable prose.
 - URLs written into Sheets may read back as rich objects/arrays, not plain strings. Normalize these when verifying data.
+- For targeted edits to existing docs, fetch the relevant section with block IDs first, then use the smallest update command such as `block_insert_after`, `block_replace`, or `block_delete`. Avoid full overwrite for a single added clause.
+- If a requested fetch/export format fails validation, fall back to the default XML or section-level fetch before changing auth or network assumptions.
 
 ## Spreadsheet Formatting Rules
 
 When formatting generated Feishu sheets:
 
 - Freeze key rows/columns after creating or writing.
+- Read source target/financial sheets with `UnformattedValue` when calculations or totals depend on raw numbers. Use `FormattedValue` only to validate display.
 - Set column widths and row heights explicitly when relying on wrapping or long Chinese text.
 - Set table headers bold, horizontal center, vertical center, and use embedded `\n` line breaks in header labels when automatic wrap cannot be directly controlled.
 - For currency/amount columns, set number format and verify with `FormattedValue`.
+- When the user asks for clearer totals or city/area separation, change the labels as well as the colors. Use section headers, explicit total-row text, and spacing rows so the structure is readable without relying on color alone.
 - Hide unused trailing columns only after confirming no data will be needed there.
 - If the user says recipients must not see each other's data, create separate spreadsheet files and send only each recipient's file link.
 
 ## Mail Draft Rules
 
 - Never send email without explicit user confirmation.
-- Creating drafts is safer than sending, but still requires mailbox write permission.
+- Creating drafts is safer than sending, but still requires mailbox write permission. For `mail +send` draft mode, missing `mail:user_mailbox.message:send` still blocks draft creation.
+- Use `--as user` for mailbox write operations. Do not add `--confirm-send` unless the user has explicitly confirmed the final recipients and content.
+- Before editing an existing draft, inspect it and preserve existing To/Cc unless the user asks to change recipients. Prefer a patch file for subject/body edits, then read the draft back to confirm it is still a draft.
+- If a draft command returns a `reference` URL, show that URL to the user. Do not construct or guess draft URLs when the CLI output does not include one.
 - If mailbox authorization is unavailable, create a Feishu doc or sheet containing subject/body drafts and mark recipients as `待补充`.
 - For per-recipient confidential sends, use only that recipient's isolated document/sheet link in the email body.
 
