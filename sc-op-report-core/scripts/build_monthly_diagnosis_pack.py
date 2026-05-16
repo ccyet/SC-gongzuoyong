@@ -181,11 +181,11 @@ def reason_category(reason: str) -> str:
     return "经营变化"
 
 
-def short_reason(reason: str, limit: int = 90) -> str:
+def report_reason(reason: str) -> str:
     value = " ".join(reason.replace("\n", "；").split())
     if not value or value == "/":
         return "待补充"
-    return value if len(value) <= limit else value[: limit - 1] + "…"
+    return value
 
 
 def read_city_metrics(wb) -> list[CityMetric]:
@@ -354,7 +354,7 @@ def metric_payload(cities: list[CityMetric], projects: list[ProjectMetric], metr
                     "project_type": project.project_type,
                     "gap": getattr(project, project_attr),
                     "reason_category": reason_category(reason),
-                    "reason": short_reason(reason),
+                    "reason": report_reason(reason),
                 }
             )
         payload.append({"city": asdict(city), "projects": selected_projects})
@@ -383,7 +383,7 @@ def build_pack(path: Path, top: int) -> dict[str, Any]:
             {
                 **asdict(item),
                 "reason_category": reason_category(item.reason),
-                "reason": short_reason(item.reason),
+                "reason": report_reason(item.reason),
             }
             for item in cash_top
         ],
@@ -391,7 +391,7 @@ def build_pack(path: Path, top: int) -> dict[str, Any]:
             {
                 **asdict(item),
                 "reason_category": reason_category(item.loss_reason or item.profit_yoy_reason),
-                "reason": short_reason(item.loss_reason or item.profit_yoy_reason),
+                "reason": report_reason(item.loss_reason or item.profit_yoy_reason),
             }
             for item in loss_projects
         ],
@@ -399,7 +399,7 @@ def build_pack(path: Path, top: int) -> dict[str, Any]:
             {
                 **asdict(item),
                 "reason_category": reason_category(item.profit_yoy_reason or item.loss_reason),
-                "reason": short_reason(item.profit_yoy_reason or item.loss_reason),
+                "reason": report_reason(item.profit_yoy_reason or item.loss_reason),
             }
             for item in profit_decline
         ],
