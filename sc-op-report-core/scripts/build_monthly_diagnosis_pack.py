@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -185,7 +186,18 @@ def report_reason(reason: str) -> str:
     value = " ".join(reason.replace("\n", "；").split())
     if not value or value == "/":
         return "待补充"
-    return value
+    value = value.replace("；；", "；")
+    value = value.replace("。；", "。\n")
+    value = value.replace("：；", "：\n")
+    value = value.replace("，；", "，\n")
+    value = value.replace("、；", "、\n")
+    value = value.replace("；。", "。")
+    value = value.replace("；，", "，")
+    value = value.replace("。。", "。")
+    value = value.replace("，，", "，")
+    value = re.sub(r"；(?=(?:[1-9]|10|11)、)", "\n", value)
+    value = re.sub(r"；(?=(?:收入|成本|坏账|利润|现金流流入|现金流流出)：)", "\n", value)
+    return re.sub(r"\n+", "\n", value).strip()
 
 
 def read_city_metrics(wb) -> list[CityMetric]:
