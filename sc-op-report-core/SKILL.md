@@ -16,6 +16,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 - 专题归因稿：`sc-op-analysis-report`
 - 月度经营分析会稿：`sc-op-monthly-review-report`
 - 战略研讨稿：`sc-op-strategy-workshop-report`
+- 日报、次日待办、周任务令或转录任务单：`sc-daily-work-report`
 
 ## 先做哪一步
 
@@ -62,6 +63,7 @@ description: 经营分析类技能的通用基座。适用于飞书电子表格�
 - 有模板链接时，默认在模板内填充，不改结构。
 - 优先局部更新，不做整篇覆盖。
 - 回写后必须再次 `fetch` 检查标题层级、表格数量和正文强调格式。
+- `/wiki/` 链接先解析真实对象类型；若是 `sheet`，切到 `sheets +info` / `sheets +read`，不要强行按 docx 读取。
 
 ### 4A. 表格输出默认格式
 
