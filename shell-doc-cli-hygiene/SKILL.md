@@ -43,11 +43,14 @@ If the payload is very large or likely to appear in stack traces, write a tempor
 ## Feishu/Lark CLI Rules
 
 - Always read the relevant `lark-*` skill plus `lark-shared` when the task triggers a Lark skill.
+- In the `SC办公室-2026` workspace, prefer the repo-local CLI at `/Users/a1234/Library/CloudStorage/OneDrive-个人/SC办公室-2026/tools/lark-cli-local/package/bin/lark-cli` before falling back to a global binary.
 - Use `--as user` for user-owned cloud docs, sheets, mail, calendar, and drive resources unless there is a clear app/bot requirement.
 - If auth fails with a missing scope, follow the returned `auth login --scope ...` hint. If it says the app is pending approval, stop trying that feature and use a safe artifact fallback.
+- For Feishu `/wiki/` links, call `wiki spaces get_node` first. If `obj_type` is `sheet`, switch to `sheets +info` / `sheets +read` on the returned `obj_token`; do not force `docs +fetch`.
 - For sheets, call `sheets +info` first to get spreadsheet token, sheet IDs, sheet titles, row counts, and freeze status.
 - For docs, run `docs +create -h`, `docs +update -h`, or `docs +fetch -h` for the exact API version before using flags.
 - After writes, verify with `+info`, `+read`, `+fetch --scope outline`, or the relevant get/list command.
+- For mail retrieval in this workspace, inspect the local schema first; `mail +triage` has been stable with `time_range` rather than assumed `start`/`end` flags.
 
 Common flag differences seen in practice:
 
@@ -56,10 +59,17 @@ Common flag differences seen in practice:
 - `docs +fetch` uses `--doc`, not `--url`.
 - `sheets +create` returns a spreadsheet token/url, then `sheets +info` is needed to get the first sheet ID.
 
+Repo-local `lark-cli` update loop in `SC办公室-2026`:
+
+- Check `--version`, then `update --json` or `update --check --json`.
+- If the CLI returns `manual_required`, download the matching GitHub release asset for the machine, verify it with `checksums.txt`, back up the old binary, and replace it.
+- Run `update --json`, then repeat `update --check --json` until `skills_status.in_sync: true`.
+
 ## Document Content Rules
 
 - Keep generated document content out of shell interpolation. Markdown tables, XML tags, backticks, links, and Chinese punctuation are easy to break in command strings.
 - Do not duplicate the document title as the first Markdown heading when the CLI has a title parameter.
+- For `docs +create --api-version v2`, keep `@file` payloads in the current working directory or a CLI-accepted relative path; absolute `/tmp/...` payloads may be rejected.
 - Lark-flavored Markdown supports XML-like tags. Do not escape tags like `<callout>` or `<whiteboard>` when they are meant to become document blocks.
 - Use fenced code blocks for email bodies only when the user wants copyable raw text. Use normal Markdown sections when the content should be editable prose.
 - URLs written into Sheets may read back as rich objects/arrays, not plain strings. Normalize these when verifying data.
