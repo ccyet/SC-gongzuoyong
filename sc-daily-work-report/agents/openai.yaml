@@ -1,4 +1,4 @@
 interface:
   display_name: "SC日报与任务令"
-  short_description: "汇总妙记、邮件和蓝丰相关IM，生成日报、次日待办、周任务令或执行任务单"
-  default_prompt: "使用 $sc-daily-work-report 按 Asia/Shanghai 时间范围读取飞书妙记、邮件和蓝丰相关 IM 线索，明确标注缺失来源，生成管理层日报、OGSM-T 待办或下属执行任务单，并写回飞书后回读验证。"
+  short_description: "汇总飞书线索，生成经过转录纠错和可读排版的日报、任务令或执行台账"
+  default_prompt: "使用 $sc-daily-work-report 按 Asia/Shanghai 时间范围读取飞书妙记、邮件和蓝丰相关 IM 线索，明确标注缺失来源，完成转录纠错和责任人口径校验，生成排版清晰的管理层日报、OGSM-T 待办或执行台账，并写回飞书后回读验证。"

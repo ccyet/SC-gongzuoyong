@@ -1,6 +1,6 @@
 ---
 name: shell-doc-cli-hygiene
-description: Use when Codex needs to call shell commands or CLIs that pass URLs, Chinese text, Markdown/XML/HTML document content, large payloads, or Lark/Feishu docs/sheets/mail commands. Prevents common failures with shell quoting, zsh globbing, missing PATH tools, argument-length/log leakage, API version flag differences, rich-cell encoding, and document-format mistakes. Especially use before creating/updating Feishu documents or spreadsheets, generating mail drafts, or splitting files for permission isolation.
+description: Use when Codex needs to call shell commands or CLIs that pass URLs, Chinese text, Markdown/XML/HTML document content, large payloads, or Lark/Feishu docs/sheets/mail commands. Prevents common failures with shell quoting, zsh globbing, missing PATH tools, argument-length/log leakage, API version flag differences, rich-cell encoding, unreadable table layouts, and document-format mistakes. Especially use before creating/updating Feishu documents or spreadsheets, formatting long-text tables, generating mail drafts, or splitting files for permission isolation.
 ---
 
 # Shell And Document CLI Hygiene
@@ -73,6 +73,7 @@ Repo-local `lark-cli` update loop in `SC办公室-2026`:
 - Lark-flavored Markdown supports XML-like tags. Do not escape tags like `<callout>` or `<whiteboard>` when they are meant to become document blocks.
 - Use fenced code blocks for email bodies only when the user wants copyable raw text. Use normal Markdown sections when the content should be editable prose.
 - URLs written into Sheets may read back as rich objects/arrays, not plain strings. Normalize these when verifying data.
+- For document tables, set `<th>` and `<td>` to `vertical-align="middle"`; center short labels and numeric values, and keep long explanations left-aligned with sensible wrapping.
 - For targeted edits to existing docs, fetch the relevant section with block IDs first, then use the smallest update command such as `block_insert_after`, `block_replace`, or `block_delete`. Avoid full overwrite for a single added clause.
 - If a requested fetch/export format fails validation, fall back to the default XML or section-level fetch before changing auth or network assumptions.
 
@@ -84,6 +85,9 @@ When formatting generated Feishu sheets:
 - Read source target/financial sheets with `UnformattedValue` when calculations or totals depend on raw numbers. Use `FormattedValue` only to validate display.
 - Set column widths and row heights explicitly when relying on wrapping or long Chinese text.
 - Set table headers bold, horizontal center, vertical center, and use embedded `\n` line breaks in header labels when automatic wrap cannot be directly controlled.
+- Set body cells to vertical center. Keep short labels and numeric values horizontally centered; keep long explanations, actions, acceptance criteria, and risks left-aligned with automatic wrapping.
+- Merged cells may still clip text when automatic row height is enabled. After writing, inspect representative long rows and set explicit row heights where needed.
+- Avoid very wide tables containing several long-text columns. For management readouts, prefer vertical sections/cards; for execution tracking, split overview, detail, and risk content into separate sheets only when the volume justifies it.
 - For currency/amount columns, set number format and verify with `FormattedValue`.
 - When the user asks for clearer totals or city/area separation, change the labels as well as the colors. Use section headers, explicit total-row text, and spacing rows so the structure is readable without relying on color alone.
 - Hide unused trailing columns only after confirming no data will be needed there.
@@ -105,4 +109,5 @@ For Feishu document/spreadsheet work, finish with:
 
 - created/updated object URL(s)
 - read-back proof: outline, rows, title, freeze state, or formatted values
+- formatting proof for table-heavy outputs: wrapping, vertical alignment, representative column widths and long-row heights
 - explicit note if a requested operation could not be done because of auth, permission, or sandbox limits
