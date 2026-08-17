@@ -9,7 +9,7 @@ description: 基于用户给出的月度经营分析会模板链接编制飞书�
 
 涉及 shell/CLI、飞书文档、飞书表格、邮件草稿、Markdown/XML 或大段内容写入时，先读取并遵循 [shell-doc-cli-hygiene](../shell-doc-cli-hygiene/SKILL.md)。本技能中的导出、回写、格式化、分表和文档生成步骤均受该规则约束。
 
-这个技能用于“按月度模板填报”的经营分析会稿。若用户同时要求城区晾晒、穿透分析、目标未达成或同比下滑模块汇报，则进入“月度经营复盘增强模式”，在保留月报结构的前提下调用专题归因规则。
+这个技能用于“按月度模板填报”的经营分析会稿。若用户同时要求城区晾晒、重点项目分析、目标未达成或同比下滑模块汇报，则进入“月度经营复盘增强模式”，在保留月报结构的前提下调用专题归因规则。
 
 ## 必要输入
 
@@ -28,7 +28,8 @@ description: 基于用户给出的月度经营分析会模板链接编制飞书�
 2. [../sc-op-report-core/references/monthly-template-fill-rules.md](../sc-op-report-core/references/monthly-template-fill-rules.md)
 3. [../sc-op-report-core/references/monthly-review-style.md](../sc-op-report-core/references/monthly-review-style.md)
 4. [../sc-op-report-core/references/area-mapping.md](../sc-op-report-core/references/area-mapping.md)
-5. 如果任务就在当前 `SC办公室-2026` 工作区内执行，再看 [../sc-op-report-core/references/current-workspace-background.md](../sc-op-report-core/references/current-workspace-background.md)
+5. [../sc-op-report-core/references/common-style.md](../sc-op-report-core/references/common-style.md)
+6. 如果任务就在当前 `SC办公室-2026` 工作区内执行，再看 [../sc-op-report-core/references/current-workspace-background.md](../sc-op-report-core/references/current-workspace-background.md)
 
 ## 工作流
 
@@ -41,7 +42,7 @@ description: 基于用户给出的月度经营分析会模板链接编制飞书�
 ### 2. 表格先填数据，再补文字
 
 - 经营概览类数据先用 [../sc-op-report-core/scripts/build_metric_overview.py](../sc-op-report-core/scripts/build_metric_overview.py) 生成摘要。
-- 需要城区晾晒或项目穿透时，先用 [../sc-op-report-core/scripts/build_monthly_diagnosis_pack.py](../sc-op-report-core/scripts/build_monthly_diagnosis_pack.py) 生成统一诊断底稿，再回填报告。
+- 需要城区晾晒或重点项目分析时，先用 [../sc-op-report-core/scripts/build_monthly_diagnosis_pack.py](../sc-op-report-core/scripts/build_monthly_diagnosis_pack.py) 生成统一诊断底稿，再回填报告。
 - 模板局部填充和结构校验用 [scripts/fill_monthly_template.py](scripts/fill_monthly_template.py)。
 - 表格只填数，不改表头和顺序。
 - 首行整体居中。
@@ -59,11 +60,11 @@ description: 基于用户给出的月度经营分析会模板链接编制飞书�
 触发增强模式后，按以下顺序写每个细分模块：
 
 1. 按触发规则筛选：目标差异小于 0，或同比变动率小于等于 -10%。
-2. 指标整体复盘和单项指标复盘先按同一颗粒度完整列示所有城区完成情况，立场保持中正；未达成或同比下滑的数据只在表格内做红色提示，不在复盘正文单独公布个别城区。
-3. 穿透分析部分再筛选拖累最大的 2-3 个城区及对应项目，点评必须落到结果下降原因。
-4. 城区汇总表和项目穿透表分开呈现，避免把城区、事业部、项目三个层级混在同一张表。
+2. 指标整体复盘和单项指标复盘先按同一颗粒度完整列示所有城区完成情况，立场保持中正；表格和正文长段中的关键结果数据均按“亏损、负向差额、未达成标红；盈利、正向差额、已达成标绿”处理，不在复盘正文单独公布无关个别城区。
+3. 重点项目分析部分再筛选拖累最大的 2-3 个城区及对应项目，点评必须落到结果下降原因。
+4. 城区汇总表和项目分析表分开呈现，避免把城区、事业部、项目三个层级混在同一张表。
 5. 原因层必须归类，不能只列科目金额变化。
-6. 亏损项目和同比下滑类项目穿透清单默认剔除楼宇相关项目；楼宇只保留在整体复盘表或单独楼宇专题中。
+6. 亏损项目和同比下滑类项目分析清单默认剔除楼宇相关项目；楼宇只保留在整体复盘表或单独楼宇专题中。
 7. 收缴率模块只有在提供明确收缴率数据时保留；未提供时留空或删除，不用回款说明替代。
 8. 原因摘要和结果下降原因不得用“…”截断；长文本用分行分段处理。
 9. 正式报告不得出现“。；”“：；”“；；”“，；”“；。”等连续错误标点；枚举项之间用换行承接。

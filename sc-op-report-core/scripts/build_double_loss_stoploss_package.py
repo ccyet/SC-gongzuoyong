@@ -616,7 +616,7 @@ def build_report(path: Path, summary: dict[str, object], area_rows: list[dict[st
         area = str(area_row["area"])
         top_adverse = area_subjects.get(area, {}).get("top_subject_impacts", [])
         lines.append(f"### {area}")
-        lines.append(f"{area} 当前双亏组织 {int(area_row['double_loss_org_count'])} 个，利润 **{float(area_row['profit_2026_wan']):.2f}万元**，经营性净现金流 **{float(area_row['cashflow_202603_wan']):.2f}万元**。按管报穿透，主要拖累科目为：{combine_subject_labels(top_adverse)}。")
+        lines.append(f"{area} 当前双亏组织 {int(area_row['double_loss_org_count'])} 个，利润 **{float(area_row['profit_2026_wan']):.2f}万元**，经营性净现金流 **{float(area_row['cashflow_202603_wan']):.2f}万元**。按管报细分科目分析，主要拖累科目为：{combine_subject_labels(top_adverse)}。")
         reps = sorted(projects_by_area.get(area, []), key=lambda item: float(item["cashflow_202603_wan"]))[:3]
         for item in reps:
             lines.append(f"- {item['org']}：利润 {float(item['profit_2026_wan']):.2f}万元，经营性净现金流 {float(item['cashflow_202603_wan']):.2f}万元；主要拖累科目为 {item['main_drag']}。止损动作：{item['key_measures']}")
