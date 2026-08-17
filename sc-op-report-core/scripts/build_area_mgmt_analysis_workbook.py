@@ -358,7 +358,7 @@ def add_cost_sheet(workbook: Workbook, areas: list[str], row_map: dict[str, dict
 
 
 def add_focus_sheet(workbook: Workbook, rows: list[dict[str, object]]) -> None:
-    sheet = workbook.create_sheet("重点下钻")
+    sheet = workbook.create_sheet("重点分析")
     headers = [
         "优先级",
         "城区",
@@ -373,7 +373,7 @@ def add_focus_sheet(workbook: Workbook, rows: list[dict[str, object]]) -> None:
         "关键结论",
         "建议动作",
     ]
-    write_title(sheet, "重点下钻清单", len(headers))
+    write_title(sheet, "重点分析清单", len(headers))
     sheet.cell(row=2, column=1, value="优先级按影响程度和管理价值综合排序。")
     sheet.merge_cells(start_row=2, start_column=1, end_row=2, end_column=len(headers))
     set_cell_style(sheet.cell(row=2, column=1), fill=SUB_HEADER_FILL, align="left")
@@ -488,7 +488,7 @@ def focus_action(area: str) -> str:
     action_map = {
         "苏州": "按项目拆分三保、维保增量，核查单价、面积变动和一次性维修事项。",
         "上海睿商": "分项目核查人工编制、维保支出和新增减值计提，追清利润回落来源。",
-        "上海睿家": "下钻到项目看增值服务投放回收和减值计提明细，确认亏损项目清单。",
+        "上海睿家": "分析项目级增值服务投放回收和减值计提明细，确认亏损项目清单。",
         "山东": "核对减值增加对应项目及回款状态，区分一次性计提和持续经营压力。",
         "安徽": "复盘降本动作的可复制项，同时核查维保和能耗回升的可控性。",
         "楼宇": "拆分运维、工程、内部抵消和一应楼宇数据拆分，复核真实经营利润。",
@@ -512,7 +512,7 @@ def verify_workbook(output_path: Path) -> None:
     from openpyxl import load_workbook
 
     workbook = load_workbook(output_path, data_only=False)
-    expected = {"城区总览", "利润桥归因", "成本结构", "重点下钻"}
+    expected = {"城区总览", "利润桥归因", "成本结构", "重点分析"}
     missing = expected - set(workbook.sheetnames)
     if missing:
         raise RuntimeError(f"工作簿缺少工作表: {sorted(missing)}")

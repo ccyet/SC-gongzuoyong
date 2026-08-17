@@ -86,13 +86,13 @@ lark-cli sheets +export --url "<sheet-url>" --file-extension xlsx --output-path 
 
 ### 4. 按专题归因稿风格写稿
 
-- 起草前先看 [../sc-op-report-core/references/issue-brief-style.md](../sc-op-report-core/references/issue-brief-style.md)。
+- 起草前先看 [../sc-op-report-core/references/common-style.md](../sc-op-report-core/references/common-style.md) 和 [../sc-op-report-core/references/issue-brief-style.md](../sc-op-report-core/references/issue-brief-style.md)。
 - 默认章节顺序：
   - `一、整体判断`
   - `二、专项整体情况`
   - `三、城区汇总`
   - `四、共性原因`
-  - `五、重点城区或重点项目下钻`
+  - `五、重点城区或重点项目分析`
 - 如果是 `double_loss_stoploss_report`，改看 [references/double-loss-stoploss-style.md](references/double-loss-stoploss-style.md)，默认章节顺序为：
   - `一、整体盘点`
   - `二、城区汇总`
@@ -106,7 +106,7 @@ lark-cli sheets +export --url "<sheet-url>" --file-extension xlsx --output-path 
 - 金额、项目名、章节名、城区名不要用行内代码格式。
 - 关键数字和关键对象只用加粗。
 - 原因分析里不能只给分类表；大额类别后面要跟具体案例。
-- 总分式稿件优先先说主因，再下钻前三严重城区或重点项目。
+- 总分式稿件优先先说主因，再分析前三严重城区或重点项目。
 
 ### 5. 安全回写飞书文档
 
